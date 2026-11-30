@@ -1,5 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
-
+/* PERSONAL HANDWRITING */
+@font-face {
+  font-family: "Ray Fonnt";
+  src: url("./Fonts/RayFonnt-V2.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   /* MAIN PALETTE */
   --dark: #130F0D;
