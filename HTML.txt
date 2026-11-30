@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>The Midnight Archives</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <main id="app">
+    <!-- APPLICATION THEME SELECTOR -->
+
+<div class="ui-theme-switch"
+     role="group"
+     aria-label="Application appearance">
+
+  <button type="button"
+          data-ui-mode="light"
+          title="Ivory — Light mode"
+          aria-label="Light mode"
+          aria-pressed="false">
+
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2 M12 20v2
+               M2 12h2 M20 12h2
+               M5 5l2 2 M17 17l2 2
+               M5 19l2-2 M17 7l2-2"/>
+    </svg>
+
+  </button>
+
+  <button type="button"
+          data-ui-mode="dark"
+          title="Midnight — Dark mode"
+          aria-label="Dark mode"
+          aria-pressed="true">
+
+    <svg viewBox="0 0 24 24">
+      <path d="M20.9 13.35A9 9 0 0 1
+               10.65 3.1 9 9 0 1 0
+               20.9 13.35Z"/>
+    </svg>
+
+  </button>
+
+  <button type="button"
+          data-ui-mode="system"
+          title="System appearance"
+          aria-label="System appearance"
+          aria-pressed="false">
+
+    <svg viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18"
+            height="13" rx="2"/>
+      <path d="M12 17v4 M8 21h8"/>
+    </svg>
+
+  </button>
+
+</div>
+
+    <!-- LIBRARY -->
+
+    <section id="library">
+
+      <header class="library-header">
+
+  <div class="library-ornament" aria-hidden="true">
+    ✧
+  </div>
+
+  <h1>The Midnight Archives</h1>
+
+  <p>Fragments of a life in ink</p>
+
+</header>
+
+     <div class="decorative-line" aria-hidden="true">
+  <span>✦</span>
+</div>
+
+      <div id="journalList" class="journal-grid">
+
+        <button id="newJournalButton" class="new-journal">
+         <span class="plus-icon" aria-hidden="true">✧</span>
+          <span>New Journal</span>
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- CREATE JOURNAL -->
+
+    <dialog id="journalDialog">
+
+      <form id="journalForm">
+
+        <h2 id="journalDialogTitle">Create a journal</h2>
+
+        <label for="coverInput" class="cover-upload">
+          <img id="coverPreview" alt="Journal cover" hidden>
+          <span id="uploadText">＋ Upload cover</span>
+        </label>
+
+        <input
+          type="file"
+          id="coverInput"
+          accept=".png,.jpg,.jpeg,.gif,.webp,.avif,.bmp,.ico"
+          hidden
+        >
+
+        <label for="journalName">Journal name</label>
+
+        <input
+          type="text"
+          id="journalName"
+          placeholder="Dear Diary..."
+          maxlength="60"
+          required
+        >
+
+        <div class="dialog-buttons">
+
+          <button type="button" id="cancelButton">
+            Cancel
+          </button>
+
+          <button type="submit" id="createButton">
+            Create Journal
+          </button>
+
+        </div>
+
+      </form>
+
+    </dialog>
+
+<!-- JOURNAL EDITOR -->
+
+<section id="journalEditor" hidden>
+
+  <header class="editor-header">
+
+    <button id="backToLibrary">
+      ← Library
+    </button>
+
+    <h2 id="activeJournalName"></h2>
+
+  </header>
+
+<!-- WRITING TOOLBAR -->
+
+<div class="writing-desk">
+
+<div id="writingToolbar" class="writing-toolbar">
+
+  <!-- FONT FAMILY -->
+
+  <select id="fontFamily" aria-label="Font family">
+
+    <option value="Cormorant Garamond">
+      Garamond
+    </option>
+
+    <option value="Georgia">
+      Georgia
+    </option>
+
+    <option value="Times New Roman">
+      Times New Roman
+    </option>
+
+    <option value="Arial">
+      Arial
+    </option>
+
+    <option value="Courier New">
+      Typewriter
+    </option>
+
+    <option value="Caveat">
+      Handwritten
+    </option>
+
+    <option value="Playfair Display">
+      Playfair
+    </option>
+
+  </select>
+
+  <!-- FONT SIZE -->
+
+  <select id="fontSize" aria-label="Font size">
+    <option value="12">12</option>
+    <option value="14">14</option>
+    <option value="16">16</option>
+    <option value="18">18</option>
+    <option value="20" selected>20</option>
+    <option value="24">24</option>
+    <option value="28">28</option>
+    <option value="32">32</option>
+    <option value="40">40</option>
+  </select>
+
+  <span class="toolbar-divider"></span>
+
+  <!-- TEXT FORMATTING -->
+
+  <button type="button" data-command="bold"
+    title="Bold">
+    <b>B</b>
+  </button>
+
+  <button type="button" data-command="italic"
+    title="Italic">
+    <i>I</i>
+  </button>
+
+  <button type="button" data-command="underline"
+    title="Underline">
+    <u>U</u>
+  </button>
+
+  <button type="button" data-command="strikeThrough"
+    title="Strikethrough">
+    <s>S</s>
+  </button>
+
+  <span class="toolbar-divider"></span>
+
+  <!-- TEXT ALIGNMENT -->
+
+  <button type="button" data-command="justifyLeft"
+    title="Align left">
+    ≡
+  </button>
+
+  <button type="button" data-command="justifyCenter"
+    title="Align center">
+    ≡
+  </button>
+
+  <button type="button" data-command="justifyRight"
+    title="Align right">
+    ≡
+  </button>
+
+  <!-- LISTS -->
+
+  <button type="button"
+    data-command="insertUnorderedList"
+    title="Bullet list">
+    •☰
+  </button>
+
+  <button type="button"
+    data-command="insertOrderedList"
+    title="Numbered list">
+    1☰
+  </button>
+
+  <span class="toolbar-divider"></span>
+
+  <!-- INK COLOR -->
+
+  <label class="ink-color" title="Ink color">
+    A
+    <input type="color" id="inkColor"
+      aria-label="Ink color" value="#4A2920">
+  </label>
+
+  <!-- INSERT IMAGE -->
+
+  <button type="button" id="insertImageButton"
+    title="Insert image">
+    ＋ Image
+  </button>
+
+  <input type="file" id="pageImageInput"
+    accept="image/*" hidden>
+
+  <button type="button" id="resetInk" title="Use default ink">↺ Ink</button>
+
+
+</div>
+
+
+
+<div class="writing-desk-actions">
+
+<div class="appearance-wrap">
+<button type="button" id="appearanceToggle" aria-expanded="false">⚙ Appearance</button>
+<div id="appearancePanel" hidden>
+<div class="appearance-heading">Journal appearance <button type="button" id="appearanceClose" aria-label="Close settings">×</button></div>
+<label for="themePickerButton">Theme</label><select id="themeSelect" hidden></select>
+  <div class="theme-picker" id="themePicker">
+
+  <button type="button"
+          id="themePickerButton"
+          aria-expanded="false"
+          aria-controls="themePickerMenu">
+
+    <span id="themePickerSwatches"></span>
+
+    <span id="themePickerName">Custom</span>
+
+    <span class="theme-arrow">⌄</span>
+
+  </button>
+
+  <div id="themePickerMenu" hidden></div>
+
+</div>
+  <div class="custom-theme-actions">
+
+  <button type="button" id="saveCustomTheme">
+    ＋ Save as theme
+  </button>
+
+
+</div>
+<label for="paperColor">Paper color</label>
+
+        <input
+          type="color"
+          id="paperColor"
+          value="#D1BFA5"
+        >
+        <label for="paperStyle">Paper style</label>
+
+
+<select id="paperStyle">
+  <option value="blank">Blank</option>
+  <option value="lined">Lined</option>
+  <option value="grid">Grid</option>
+  <option value="dotted">Dotted</option>
+</select>
+
+
+<label for="defaultInkColor">Default ink color</label>
+
+<input type="color"
+       id="defaultInkColor"
+       value="#4A2920">
+
+<label for="patternColor">Pattern color</label>
+
+<input type="color"
+       id="patternColor"
+       value="#947566">
+
+<label for="patternOpacity">Pattern opacity</label>
+
+<input type="range"
+       id="patternOpacity"
+       min="0"
+       max="100"
+       value="35">
+
+
+
+        <label for="defaultFont">Default font</label><select id="defaultFont" aria-label="Font family">
+
+    <option value="Cormorant Garamond">
+      Garamond
+    </option>
+
+    <option value="Georgia">
+      Georgia
+    </option>
+
+    <option value="Times New Roman">
+      Times New Roman
+    </option>
+
+    <option value="Arial">
+      Arial
+    </option>
+
+    <option value="Courier New">
+      Typewriter
+    </option>
+
+    <option value="Caveat">
+      Handwritten
+    </option>
+
+    <option value="Playfair Display">
+      Playfair
+    </option>
+
+  </select><label for="defaultSize">Default font size</label><select id="defaultSize" aria-label="Font size">
+    <option value="12">12</option>
+    <option value="14">14</option>
+    <option value="16">16</option>
+    <option value="18">18</option>
+    <option value="20" selected>20</option>
+    <option value="24">24</option>
+    <option value="28">28</option>
+    <option value="32">32</option>
+    <option value="40">40</option>
+  </select></div></div>
+<button type="button" id="imageEditMode">
+✧ Edit images
+</button>
+
+</div>
+</div>
+
+<div id="floatingImageToolbar" hidden>
+
+
+  <label for="imageRotation">Rotation</label>
+
+  <input type="range"
+         id="imageRotation"
+         min="-180"
+         max="180"
+         value="0">
+
+  <span id="rotationValue">0°</span>
+
+  <button type="button" id="resetRotation">
+    ↺
+  </button>
+
+  <button type="button" id="bringForward">
+    ↑ Front
+  </button>
+
+  <button type="button" id="sendBackward">
+    ↓ Back
+  </button>
+
+ 
+<button type="button" id="behindText">
+  Behind text
+</button>
+
+<button type="button" id="aboveText">
+  Above text
+</button>
+
+<button type="button" id="deleteFloatingImage">
+  × Delete
+</button>
+
+
+</div>
+
+<div id="journalPaper" class="journal-paper">
+  <div class="paper-ornament" aria-hidden="true">
+  <span>✧</span>
+</div>
+
+
+    <input type="date" id="pageDate">
+
+    <input
+      type="text"
+      id="pageTitle"
+      placeholder="Untitled..."
+    >
+
+    <div
+      id="pageContent"
+      contenteditable="true"
+      data-placeholder="Let your thoughts flow..."
+    ></div>
+
+    <div id="backgroundImageLayer"></div>
+<div id="imageLayer"></div>
+
+<div id="paperPageNumber">— 01 —</div>
+</div>
+
+  
+<footer class="page-navigation">
+
+  <div class="page-turner">
+
+    <button type="button" id="previousPage"
+            aria-label="Previous page">
+      ‹
+    </button>
+
+    <select id="pageIndicator"
+            aria-label="Go to page">
+      <option value="0">— 01 / 01 —</option>
+    </select>
+
+    <button type="button" id="nextPage"
+            aria-label="Next page">
+      ›
+    </button>
+
+  </div>
+
+  <div class="page-actions">
+
+    <button type="button" id="newPageButton">
+      ＋ New page
+    </button>
+
+    <button type="button" id="duplicatePageButton"
+            title="Duplicate page">
+      ▢ Duplicate
+    </button>
+
+    <button type="button" id="deletePageButton"
+            title="Delete page">
+      × Delete
+    </button>
+
+  </div>
+
+</footer>
+
+
+</section>
+
+<div id="journalMenu" class="journal-menu" hidden>
+
+  <button data-action="edit">
+    ✎ Edit journal
+  </button>
+
+  <button data-action="duplicate">
+    ▢ Duplicate journal
+  </button>
+
+  <div class="menu-divider"></div>
+
+  <button type="button"
+        id="sealJournalButton"
+        data-action="seal">
+  ♙ Seal journal
+</button>
+
+<button type="button"
+        id="changeJournalPinButton"
+        data-action="change-pin"
+        hidden>
+  ⚿ Change PIN
+</button>
+
+<button type="button"
+        id="unsealJournalButton"
+        data-action="unseal"
+        hidden>
+  ♙ Unseal journal
+</button>
+
+  <button data-action="export">
+    ↓ Export journal
+  </button>
+
+  <div class="menu-divider"></div>
+
+  <button data-action="delete" class="danger">
+    × Delete journal
+  </button>
+
+</div>
+
+  </main>
+<!-- SAVE THEME DIALOG -->
+
+<dialog id="saveThemeDialog" class="theme-dialog">
+
+  <form id="saveThemeForm">
+
+    <div class="theme-dialog-ornament">✧</div>
+
+    <h2>Save your theme</h2>
+
+    <p class="theme-dialog-subtitle">
+      Give your colors a name.
+    </p>
+
+    <div id="saveThemePreview"
+         class="theme-dialog-preview">
+    </div>
+
+    <input
+      type="text"
+      id="customThemeName"
+      placeholder="Enter theme name..."
+      maxlength="40"
+      autocomplete="off"
+      required
+    >
+
+    <p id="themeNameError" class="theme-dialog-error" hidden></p>
+
+    <div class="theme-dialog-actions">
+
+      <button type="button" id="cancelSaveTheme">
+        Cancel
+      </button>
+
+      <button type="submit" class="theme-confirm">
+        ✦ Save theme
+      </button>
+
+    </div>
+
+  </form>
+
+</dialog>
+  <!-- DELETE THEME DIALOG -->
+
+<dialog id="deleteThemeDialog" class="theme-dialog">
+
+  <div class="theme-dialog-ornament">✧</div>
+
+  <h2>Delete this theme?</h2>
+
+  <div id="deleteThemePreview"
+       class="theme-dialog-preview">
+  </div>
+
+  <p id="deleteThemeName"></p>
+
+  <p class="theme-dialog-subtitle">
+    This theme will be removed from your collection.
+    Your journals will keep their current colors.
+  </p>
+
+  <p id="deleteThemeError"
+     class="theme-dialog-error" hidden></p>
+
+  <div class="theme-dialog-actions">
+
+    <button type="button" id="cancelDeleteTheme">
+      Cancel
+    </button>
+
+    <button type="button"
+            id="confirmDeleteTheme"
+            class="theme-confirm">
+      Delete theme
+    </button>
+
+  </div>
+
+</dialog>
+  <!-- DELETE JOURNAL DIALOG -->
+
+<dialog id="deleteJournalDialog" class="theme-dialog">
+
+  <div class="theme-dialog-ornament">✧</div>
+
+  <h2>Delete this journal?</h2>
+
+  <div id="deleteJournalCover"></div>
+
+  <p id="deleteJournalName"></p>
+
+  <p class="theme-dialog-subtitle">
+    All pages, memories and images in this journal
+    will be permanently deleted.
+    This action cannot be undone.
+  </p>
+
+  <div class="theme-dialog-actions">
+
+    <button type="button" id="cancelDeleteJournal">
+      Cancel
+    </button>
+
+    <button type="button"
+            id="confirmDeleteJournal"
+            class="theme-confirm">
+      Delete journal
+    </button>
+
+  </div>
+
+</dialog>
+<!-- MIDNIGHT NOTIFICATIONS -->
+
+<div id="toastContainer"
+     aria-live="polite"
+     aria-atomic="false">
+</div>
+  <!-- JOURNAL PIN DIALOG -->
+
+<dialog id="journalPinDialog" class="theme-dialog">
+
+  <form id="journalPinForm">
+
+    <div class="theme-dialog-ornament">⚿</div>
+
+    <h2 id="journalPinTitle">Sealed memories</h2>
+
+    <p id="journalPinSubtitle"
+       class="theme-dialog-subtitle">
+      Enter your PIN to open this journal.
+    </p>
+
+    <div id="pinDisplay">
+
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+
+    </div>
+
+    <div id="pinKeypad">
+
+      <button type="button" data-pin="1">1</button>
+      <button type="button" data-pin="2">2</button>
+      <button type="button" data-pin="3">3</button>
+
+      <button type="button" data-pin="4">4</button>
+      <button type="button" data-pin="5">5</button>
+      <button type="button" data-pin="6">6</button>
+
+      <button type="button" data-pin="7">7</button>
+      <button type="button" data-pin="8">8</button>
+      <button type="button" data-pin="9">9</button>
+
+      <button type="button" data-pin="clear">↺</button>
+      <button type="button" data-pin="0">0</button>
+      <button type="button" data-pin="backspace">⌫</button>
+
+    </div>
+
+    <p id="journalPinError" hidden></p>
+
+    <div class="theme-dialog-actions">
+
+      <button type="button" id="cancelJournalPin">
+        Cancel
+      </button>
+
+      <button type="submit"
+              id="confirmJournalPin"
+              class="theme-confirm"
+              disabled>
+        Unlock
+      </button>
+
+    </div>
+
+  </form>
+
+</dialog>
+  <!-- DELETE PAGE DIALOG -->
+
+<dialog id="deletePageDialog" class="theme-dialog">
+
+  <div class="theme-dialog-ornament">✧</div>
+
+  <h2>Delete this page?</h2>
+
+  <div id="deletePagePreview">
+
+    <span id="deletePageNumber"></span>
+
+    <p id="deletePageTitle"></p>
+
+    <div class="preview-lines">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+  </div>
+
+  <p class="theme-dialog-subtitle">
+    This page and all its contents will be
+    permanently deleted.
+    This action cannot be undone.
+  </p>
+
+  <div class="theme-dialog-actions">
+
+    <button type="button" id="cancelDeletePage">
+      Cancel
+    </button>
+
+    <button type="button"
+            id="confirmDeletePage"
+            class="theme-confirm">
+      Delete page
+    </button>
+
+  </div>
+
+</dialog>
+  <!-- IMPORT CONFLICT DIALOG -->
+
+<dialog id="importConflictDialog" class="theme-dialog">
+
+  <div class="theme-dialog-ornament">✧</div>
+
+  <h2>A familiar memory</h2>
+
+  <p class="theme-dialog-subtitle">
+    This journal already exists in your archives.
+  </p>
+
+  <div class="conflict-comparison">
+
+    <div class="conflict-journal">
+
+      <span class="conflict-label">Existing</span>
+
+      <img id="existingConflictCover"
+           alt="Existing journal cover">
+
+      <p id="existingConflictName"></p>
+
+      <span id="existingConflictPages"
+            class="conflict-page-count"></span>
+
+    </div>
+
+    <span class="conflict-symbol">⇄</span>
+
+    <div class="conflict-journal">
+
+      <span class="conflict-label">Incoming</span>
+
+      <img id="incomingConflictCover"
+           alt="Incoming journal cover">
+
+      <p id="incomingConflictName"></p>
+
+      <span id="incomingConflictPages"
+            class="conflict-page-count"></span>
+
+    </div>
+
+  </div>
+
+  <div class="conflict-actions">
+
+    <button type="button"
+            data-conflict="replace">
+
+      <strong>Replace journal</strong>
+      <small>Overwrite the existing journal</small>
+
+    </button>
+
+    <button type="button"
+            data-conflict="copy">
+
+      <strong>Keep both</strong>
+      <small>Preserve both versions</small>
+
+    </button>
+
+    <button type="button"
+            data-conflict="skip">
+
+      Skip this journal
+
+    </button>
+
+  </div>
+
+</dialog>
+  <script type="module" src="script.js"></script>
+
+</body>
+
+</html>
