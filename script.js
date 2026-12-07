@@ -3239,3 +3239,25 @@ uiSystemPreference.addEventListener("change", () => {
 /* INITIALIZE APPLICATION THEME */
 
 applyUITheme();
+
+/* PROGRESSIVE WEB APP — REGISTRATION */
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      const registration =
+        await navigator.serviceWorker.register("./sw.js");
+
+      console.log(
+        "✧ Midnight Archives — Service Worker registered",
+        registration.scope
+      );
+
+    } catch (error) {
+      console.warn(
+        "Service Worker registration failed:",
+        error
+      );
+    }
+  });
+}
