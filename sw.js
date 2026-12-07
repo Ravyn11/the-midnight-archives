@@ -1,6 +1,6 @@
 /* THE MIDNIGHT ARCHIVES — SERVICE WORKER */
 
-const CACHE_NAME = "midnight-archives-v2-1";
+const CACHE_NAME = "midnight-archives-v2-2";
 const CACHE_PREFIX = "midnight-archives-";
 
 const APP_FILES = [
@@ -8,6 +8,7 @@ const APP_FILES = [
   "./index.html",
   "./style.css",
   "./script.js",
+  "./supabase.js",
   "./manifest.json",
   "./Fonts/RayFonnt-V2.ttf",
   "./icons/icon-192.png",
@@ -49,6 +50,20 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
 
   if (request.method !== "GET") return;
+  // Never cache cloud API or authentication requests
+
+if (
+  url.hostname.endsWith(".supabase.co") ||
+  request.headers.has("Authorization") ||
+  request.headers.has("apikey")
+) return;
+
+// Never cache navigation URLs with query parameters
+
+if (
+  request.mode === "navigate" &&
+  url.search
+) return;
 
   const isLocal =
     url.origin === self.location.origin &&
