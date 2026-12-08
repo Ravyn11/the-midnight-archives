@@ -1,4 +1,3 @@
-
 // SUPABASE CONNECTION
 
 let supabase = null;
@@ -652,6 +651,17 @@ if (CLOUD_AUTH_ENABLED) {
   guestButton.disabled = true;
   showAuthError("Account access is not ready yet.");
   throw new Error("Authenticated storage startup is not implemented.");
+}
+// Resolve the scope before any account-specific storage is opened.
+// No browser-stored account identifier is accepted as proof of identity.
+async function resolveVerifiedStorageScope() {
+  if (!CLOUD_AUTH_ENABLED) return createStorageScope();
+  if (!supabase) throw new Error("Cloud access unavailable.");
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data?.user?.id) {
+    throw new Error("Account identity could not be verified.");
+  }
+  return createStorageScope(data.user.id);
 }
 const storageScope = createStorageScope();
 function scopedStorageKey(key) {
@@ -2831,6 +2841,8 @@ if ("BroadcastChannel" in window) {
 }
 let database = null;
 let pendingWrites = 0;
+let libraryTransitionPending = false;
+let backupImportPending = false;
 let saveFailed = false;
 const storageStatus = document.createElement("p");
 storageStatus.setAttribute("role", "status");
@@ -2872,10 +2884,76 @@ function persistJournals() {
     console.error(error);
   }
 }
+
+/* ========================================
+   SAFE LIBRARY TRANSITION
+   ======================================== */
+
+async function waitForPendingWrites(timeout = 10000) {
+
+  const startedAt = Date.now();
+
+  while (pendingWrites > 0) {
+
+    if (Date.now() - startedAt >= timeout) {
+      return false;
+    }
+
+    await new Promise(resolve =>
+      setTimeout(resolve, 100)
+    );
+
+  }
+
+  return Boolean(database) && !saveFailed;
+
+}
+
+async function prepareLibraryTransition() {
+
+  if (!libraryReady || !database || activeJournal || backupImportPending || libraryTransitionPending) {
+    return false;
+  }
+
+  if (document.querySelector("dialog[open]")) {
+    return false;
+  }
+
+  libraryTransitionPending = true;
+  app.inert = true;
+
+  const saved = await waitForPendingWrites();
+
+  if (!saved) {
+
+    cancelLibraryTransition();
+
+    showToast(
+      "Library not saved",
+      "Please save your changes before switching accounts.",
+      "error"
+    );
+
+    return false;
+
+  }
+
+  return true;
+
+}
+
+function cancelLibraryTransition() {
+
+  libraryTransitionPending = false;
+  app.inert = false;
+
+}
+
 window.addEventListener("beforeunload", event => {
-  if (pendingWrites || saveFailed) { event.preventDefault(); event.returnValue = ""; }
+  if (pendingWrites || saveFailed || backupImportPending) { event.preventDefault(); event.returnValue = ""; }
 });
 newJournalButton.disabled = true;
+let libraryReady = false;
 storageStatus.textContent = "Loading library…";
 try {
   const request = indexedDB.open(storageScope.databaseName, 1);
@@ -2894,6 +2972,7 @@ try {
       }
       journals.push(...(read.result || []));
       database = db;
+      libraryReady = true;
       renderJournals();
       newJournalButton.disabled = false;
       storageStatus.textContent = "Local storage ready ✦";
@@ -3173,7 +3252,8 @@ function restoreCustomThemes(incomingThemes) {
 
 }
 backupInput.onchange=async()=>{
- const file=backupInput.files[0]; backupInput.value=''; if(!file||!database||activeJournal)return;
+ const file=backupInput.files[0]; backupInput.value=''; if(!file||!database||activeJournal||libraryTransitionPending||backupImportPending)return;
+ backupImportPending=true;
  importBackupButton.disabled=true;
  try{
   const backupData = JSON.parse(await file.text());
@@ -3211,7 +3291,7 @@ showToast(
   );
 
 }
- finally{importBackupButton.disabled=false;}
+ finally{backupImportPending=false;importBackupButton.disabled=false;}
 };
 /* DELETE CUSTOM THEME DIALOG */
 
