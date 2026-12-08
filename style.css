@@ -3514,3 +3514,744 @@ dialog[open]::backdrop {
   border: 1px solid var(--ui-muted);
   border-radius: 2px;
 }
+
+/* ========================================
+   AUTHENTICATION — THE MIDNIGHT ARCHIVES
+   ======================================== */
+
+.auth-screen {
+  min-height: calc(100vh - 40px);
+  min-height: calc(100dvh - 40px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px 0;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 410px;
+
+  padding: 36px;
+
+  background: var(--ui-surface);
+  color: var(--ui-text);
+
+  border: 1px solid var(--ui-muted);
+  border-radius: 6px;
+
+  box-shadow:
+    inset 0 0 0 6px var(--ui-surface),
+    inset 0 0 0 7px var(--ui-border),
+    0 12px 40px #00000026;
+
+  animation: authEnter 0.4s ease both;
+}
+
+/* AUTHENTICATION HEADER */
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.auth-logo {
+  display: block;
+
+  width: 85px;
+  height: 85px;
+
+  object-fit: contain;
+  margin: 0 auto 18px;
+
+  border-radius: 12px;
+}
+
+.auth-header h1 {
+  margin: 0;
+
+  color: var(--ui-text);
+
+  font-size: clamp(25px, 5vw, 32px);
+  font-weight: 500;
+  letter-spacing: 1px;
+  line-height: 1.15;
+}
+
+.auth-header p {
+  margin: 12px 0 0;
+
+  color: var(--ui-muted);
+
+  font-size: 16px;
+  font-style: italic;
+}
+
+.auth-ornament {
+  color: var(--ui-ornament);
+
+  font-size: 20px;
+  letter-spacing: 2px;
+  text-align: center;
+
+  margin: 18px 0;
+}
+
+/* AUTHENTICATION FORM */
+
+#loginForm,
+#passwordForm {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  text-align: left;
+}
+
+.auth-field label {
+  color: var(--ui-text);
+  font-size: 17px;
+}
+
+.auth-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+
+  padding: 11px 13px;
+
+  background: var(--ui-control);
+  color: var(--ui-text);
+
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+
+  font-family: inherit;
+  font-size: 17px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.auth-field input::placeholder {
+  color: var(--ui-muted);
+  opacity: 1;
+}
+
+.auth-field input:focus {
+  border-color: var(--ui-muted);
+
+  box-shadow:
+    0 0 0 2px #94756622;
+}
+
+/* PASSWORD VISIBILITY */
+
+.auth-password-wrap {
+  position: relative;
+}
+
+.auth-password-wrap input {
+  padding-right: 48px;
+}
+
+#toggleLoginPassword {
+  position: absolute;
+
+  top: 50%;
+  right: 5px;
+
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  padding: 8px;
+
+  background: transparent;
+  color: var(--ui-muted);
+
+  border: none;
+  border-radius: 4px;
+}
+
+#toggleLoginPassword svg {
+  width: 19px;
+  height: 19px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#toggleLoginPassword:hover {
+  color: var(--ui-text);
+}
+
+/* FORGOT PASSWORD */
+
+#forgotPasswordButton {
+  align-self: flex-end;
+
+  margin-top: -8px;
+  padding: 4px 0;
+
+  background: transparent;
+  color: var(--ui-muted);
+
+  border: none;
+
+  font-size: 14px;
+  font-style: italic;
+}
+
+#forgotPasswordButton:hover {
+  color: var(--ui-text);
+  text-decoration: underline;
+}
+
+/* AUTHENTICATION BUTTONS */
+
+.auth-primary-button,
+.auth-secondary-button {
+  width: 100%;
+  min-height: 44px;
+
+  padding: 11px 15px;
+
+  border-radius: 4px;
+
+  font-family: inherit;
+  font-size: 17px;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.auth-primary-button {
+  background: var(--wine);
+  color: var(--ui-on-wine);
+
+  border: 1px solid var(--wine);
+}
+
+.auth-primary-button:hover {
+  background: var(--wine-hover);
+  border-color: var(--wine-hover);
+}
+
+.auth-secondary-button {
+  background: transparent;
+  color: var(--ui-text);
+
+  border: 1px solid var(--ui-border);
+}
+
+.auth-secondary-button:hover {
+  background: #94756615;
+  border-color: var(--ui-muted);
+}
+
+.auth-primary-button:disabled,
+.auth-secondary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.auth-screen button:focus-visible,
+.auth-dialog button:focus-visible {
+  outline: 2px solid var(--ui-muted);
+  outline-offset: 3px;
+}
+
+/* ORNAMENTAL DIVIDER */
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+  margin: 20px 0;
+
+  color: var(--ui-muted);
+
+  font-size: 14px;
+  font-style: italic;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+
+  flex: 1;
+  height: 1px;
+
+  background: var(--ui-border);
+}
+
+/* INVITATION NOTE */
+
+.auth-invitation-note {
+  margin: 20px 0 0;
+
+  color: var(--ui-muted);
+
+  text-align: center;
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* AUTHENTICATION MESSAGES */
+
+.auth-error,
+.auth-message {
+  margin: 0;
+  padding: 10px 12px;
+
+  border-radius: 4px;
+
+  font-size: 15px;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.auth-error {
+  background: #A34E4315;
+  color: #E4A0A0;
+
+  border: 1px solid #A34E4355;
+}
+
+:root[data-ui-theme="light"] .auth-error {
+  color: #8B2635;
+}
+
+.auth-message {
+  background: #94756615;
+  color: var(--ui-text);
+
+  border: 1px solid var(--ui-border);
+}
+
+/* AUTHENTICATION ANIMATION */
+
+@keyframes authEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* RESPONSIVE AUTHENTICATION */
+
+@media (max-width: 500px) {
+  .auth-screen {
+    min-height: calc(100vh - 24px);
+    min-height: calc(100dvh - 24px);
+
+    padding: 12px 0;
+  }
+
+  .auth-card {
+    padding: 26px 22px;
+  }
+
+  .auth-logo {
+    width: 70px;
+    height: 70px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card {
+    animation: none;
+  }
+}
+
+
+/* ========================================
+   ACCOUNT CONTROLS
+   ======================================== */
+
+.account-controls {
+  position: relative;
+
+  width: fit-content;
+  margin: 0 0 10px auto;
+
+  z-index: 100;
+}
+
+/* ACCOUNT BUTTON */
+
+#accountButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+
+  background: var(--ui-surface);
+  color: var(--ui-ornament);
+
+  border: 1px solid var(--ui-muted);
+  border-radius: 5px;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+#accountButton svg {
+  width: 20px;
+  height: 20px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  pointer-events: none;
+}
+
+#accountButton:hover {
+  background: var(--ui-control);
+  color: var(--ui-text);
+}
+
+#accountButton[aria-expanded="true"] {
+  background: var(--wine);
+  color: var(--ui-on-wine);
+}
+
+/* ACCOUNT DROPDOWN */
+
+.account-menu {
+  position: absolute;
+
+  top: calc(100% + 8px);
+  right: 0;
+
+  width: 250px;
+  max-width: calc(100vw - 40px);
+
+  padding: 8px;
+
+  background: var(--ui-surface);
+  color: var(--ui-text);
+
+  border: 1px solid var(--ui-muted);
+  border-radius: 6px;
+
+  box-shadow: 0 8px 25px #00000044;
+
+  animation: accountMenuEnter 0.2s ease both;
+}
+
+/* ACCOUNT INFORMATION */
+
+.account-menu-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 5px;
+  padding: 14px 10px;
+
+  text-align: center;
+}
+
+.account-ornament {
+  color: var(--ui-ornament);
+
+  font-size: 27px;
+  line-height: 1;
+
+  margin-bottom: 4px;
+}
+
+#accountName {
+  color: var(--ui-text);
+
+  font-size: 21px;
+  font-weight: 500;
+
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+#accountEmail {
+  color: var(--ui-muted);
+
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+#accountEmail:empty {
+  display: none;
+}
+
+#accountStatus {
+  color: var(--ui-muted);
+
+  font-size: 13px;
+  font-style: italic;
+  letter-spacing: 0.5px;
+}
+
+/* ACCOUNT DIVIDER */
+
+.account-menu-divider {
+  height: 1px;
+
+  margin: 5px 8px;
+
+  background: var(--ui-border);
+}
+
+/* ACCOUNT ACTIONS */
+
+.account-menu button {
+  display: block;
+
+  width: 100%;
+  min-height: 40px;
+
+  padding: 10px 12px;
+
+  background: transparent;
+  color: var(--ui-text);
+
+  border: none;
+  border-radius: 4px;
+
+  font-family: inherit;
+  font-size: 16px;
+  text-align: left;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.account-menu button:hover {
+  background: var(--ui-control);
+}
+
+#accountSignOut {
+  color: var(--danger);
+}
+
+#accountSignOut:hover {
+  background: var(--wine);
+  color: var(--ui-on-wine);
+}
+
+:root[data-ui-theme="light"] #accountSignOut {
+  color: #8B2635;
+}
+
+:root[data-ui-theme="light"] #accountSignOut:hover {
+  color: var(--ui-on-wine);
+}
+
+.account-controls button:focus-visible {
+  outline: 2px solid var(--ui-muted);
+  outline-offset: 2px;
+}
+
+/* ACCOUNT MENU ANIMATION */
+
+@keyframes accountMenuEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* TOUCH FRIENDLY ACCOUNT CONTROLS */
+
+@media (pointer: coarse) {
+  #accountButton {
+    width: 54px;
+    height: 54px;
+  }
+
+  .account-menu button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-menu {
+    animation: none;
+  }
+}
+
+/* ========================================
+   PASSWORD MANAGEMENT DIALOG
+   ======================================== */
+
+.auth-dialog {
+  width: 390px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+
+  padding: 32px;
+  overflow-y: auto;
+
+  background: var(--ui-surface);
+  color: var(--ui-text);
+
+  border: 1px solid var(--ui-muted);
+  border-radius: 6px;
+
+  font-family: inherit;
+  text-align: center;
+
+  box-shadow:
+    inset 0 0 0 6px var(--ui-surface),
+    inset 0 0 0 7px var(--ui-border),
+    0 12px 40px #00000066;
+}
+
+.auth-dialog[open] {
+  animation: authEnter 0.3s ease both;
+}
+
+.auth-dialog::backdrop {
+  background: #00000099;
+  backdrop-filter: blur(4px);
+}
+
+/* DIALOG HEADER */
+
+.auth-dialog .auth-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+  margin: 0 0 16px;
+
+  font-size: 28px;
+  line-height: 1;
+}
+
+.auth-dialog .auth-ornament::before,
+.auth-dialog .auth-ornament::after {
+  content: "";
+
+  width: 35px;
+  height: 1px;
+
+  background: var(--ui-muted);
+}
+
+.auth-dialog h2 {
+  margin: 0;
+
+  color: var(--ui-text);
+
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.auth-dialog-subtitle {
+  margin: 10px 0 24px;
+
+  color: var(--ui-muted);
+
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+/* DIALOG ACTIONS */
+
+.auth-dialog-actions {
+  display: flex;
+  gap: 10px;
+
+  margin-top: 8px;
+  padding-top: 18px;
+
+  border-top: 1px solid var(--ui-border);
+}
+
+.auth-dialog-actions .auth-secondary-button {
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-dialog-actions .auth-primary-button {
+  flex: 2;
+  min-width: 0;
+}
+
+/* RESPONSIVE PASSWORD DIALOG */
+
+@media (max-width: 500px) {
+  .auth-dialog {
+    padding: 26px 22px;
+  }
+
+  .auth-dialog h2 {
+    font-size: 24px;
+  }
+
+  .auth-dialog-actions button {
+    font-size: 16px;
+    padding: 10px 8px;
+  }
+}
+
+@media (max-width: 340px) {
+  .auth-dialog-actions {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-dialog[open] {
+    animation: none;
+  }
+}
+
