@@ -21,7 +21,6 @@ async function initializeSupabase() {
   }
 }
 
-initializeSupabase();
 
 import { Editor } from "https://esm.sh/@tiptap/core@2.11.5";
 import StarterKit from "https://esm.sh/@tiptap/starter-kit@2.11.5";
@@ -623,6 +622,42 @@ let passwordMode = null;
 /* CLOUD AUTHENTICATION SAFETY GATE */
 
 const CLOUD_AUTH_ENABLED = false;
+
+/* ACCOUNT STORAGE NAMESPACE — fixed for this document lifetime.
+   Future authenticated startup must verify the user before selecting a scope.
+   Never switch scopes in a running editor. */
+function createStorageScope(userId = null) {
+  if (userId === null) return Object.freeze({
+    databaseName: "MidnightArchives",
+    suffix: "",
+    channelName: "midnightArchives_tabs"
+  });
+  if (typeof userId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
+    throw new Error("Invalid account storage identifier.");
+  }
+  const id = userId.toLowerCase();
+  return Object.freeze({
+    databaseName: `MidnightArchives_account_${id}`,
+    suffix: `_account_${id}`,
+    channelName: `midnightArchives_tabs_account_${id}`
+  });
+}
+
+// Guest only until verified authenticated startup is implemented.
+if (CLOUD_AUTH_ENABLED) {
+  app.hidden = true;
+  authScreen.hidden = false;
+  loginButton.disabled = true;
+  guestButton.disabled = true;
+  showAuthError("Account access is not ready yet.");
+  throw new Error("Authenticated storage startup is not implemented.");
+}
+const storageScope = createStorageScope();
+function scopedStorageKey(key) {
+  return key + storageScope.suffix;
+}
+
 
 
 /* APPLICATION STATE */
@@ -2279,7 +2314,7 @@ const THEMES = {
 };
 /* CUSTOM THEMES */
 
-const CUSTOM_THEMES_KEY = "midnightArchives_customThemes_v1";
+const CUSTOM_THEMES_KEY = scopedStorageKey("midnightArchives_customThemes_v1");
 
 let customThemes = Object.create(null);
 
@@ -2773,7 +2808,7 @@ themeSelect.addEventListener("change", () => {
 if ("BroadcastChannel" in window) {
 
   const archiveChannel =
-    new BroadcastChannel("midnightArchives_tabs");
+    new BroadcastChannel(storageScope.channelName);
 
   archiveChannel.onmessage = event => {
 
@@ -2843,7 +2878,7 @@ window.addEventListener("beforeunload", event => {
 newJournalButton.disabled = true;
 storageStatus.textContent = "Loading library…";
 try {
-  const request = indexedDB.open("MidnightArchives", 1);
+  const request = indexedDB.open(storageScope.databaseName, 1);
   request.onupgradeneeded = () => request.result.createObjectStore("library");
   request.onerror = request.onblocked = () => {
     storageStatus.textContent = "Local storage unavailable. Try reopening this page.";
@@ -3708,7 +3743,7 @@ function openJournalPinDialog(journal, mode) {
    APPLICATION APPEARANCE
    ======================================== */
 
-const UI_THEME_KEY = "midnightArchives_uiTheme_v1";
+const UI_THEME_KEY = scopedStorageKey("midnightArchives_uiTheme_v1");
 
 const uiThemeButtons =
   document.querySelectorAll("[data-ui-mode]");
