@@ -156,6 +156,171 @@ passwordForm.addEventListener("submit", event => {
   event.preventDefault();
 });
 
+/* ========================================
+   PASSWORD VISIBILITY
+   ======================================== */
+
+function setLoginPasswordVisibility(visible) {
+
+  loginPassword.type = visible
+    ? "text"
+    : "password";
+
+  toggleLoginPassword.setAttribute(
+    "aria-pressed",
+    String(visible)
+  );
+
+  toggleLoginPassword.setAttribute(
+    "aria-label",
+    visible ? "Hide password" : "Show password"
+  );
+
+  toggleLoginPassword.innerHTML = visible
+    ? `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 3l18 18"/>
+        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+        <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3 3.9"/>
+        <path d="M6.2 6.2C3.5 8.2 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4.1-.9"/>
+      </svg>
+    `
+    : `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+    `;
+}
+
+toggleLoginPassword.addEventListener("click", () => {
+
+  const visible = loginPassword.type === "password";
+
+  setLoginPasswordVisibility(visible);
+
+});
+
+/* ========================================
+   ACCOUNT MENU FUNCTIONALITY
+   ======================================== */
+
+function openAccountMenu() {
+
+  accountMenu.hidden = false;
+
+  accountButton.setAttribute(
+    "aria-expanded",
+    "true"
+  );
+
+}
+
+function closeAccountMenu() {
+
+  accountMenu.hidden = true;
+
+  accountButton.setAttribute(
+    "aria-expanded",
+    "false"
+  );
+
+}
+
+/* TOGGLE ACCOUNT MENU */
+
+accountButton.addEventListener("click", () => {
+
+  if (accountMenu.hidden) {
+    openAccountMenu();
+  } else {
+    closeAccountMenu();
+  }
+
+});
+
+/* CLOSE WHEN CLICKING OUTSIDE */
+
+document.addEventListener("pointerdown", event => {
+
+  if (!accountControls.contains(event.target)) {
+    closeAccountMenu();
+  }
+
+});
+
+/* CLOSE WITH ESCAPE */
+
+document.addEventListener("keydown", event => {
+
+  if (
+    event.key === "Escape" &&
+    !accountMenu.hidden
+  ) {
+
+    closeAccountMenu();
+    accountButton.focus();
+
+  }
+
+});
+
+/* CLOSE WHEN RESIZING */
+
+window.addEventListener(
+  "resize",
+  closeAccountMenu
+);
+
+/* ========================================
+   GUEST MODE
+   ======================================== */
+
+function enterGuestMode() {
+
+  if (
+    currentUser !== null ||
+    currentSession !== null
+  ) {
+    return;
+  }
+
+  authState = AUTH_STATES.GUEST;
+
+  loginForm.reset();
+  setLoginPasswordVisibility(false);
+
+  authError.textContent = "";
+  authError.hidden = true;
+
+  closeAccountMenu();
+
+  accountName.textContent = "Guest";
+  accountEmail.textContent = "";
+  accountStatus.textContent = "Local mode";
+
+  accountSignIn.hidden = false;
+  accountChangePassword.hidden = true;
+  accountSignOut.hidden = true;
+
+  accountSignIn.disabled = !CLOUD_AUTH_ENABLED;
+
+  authScreen.hidden = true;
+  app.hidden = false;
+  accountControls.hidden = false;
+
+}
+
+/* CONTINUE WITHOUT AN ACCOUNT */
+
+guestButton.addEventListener("click", () => {
+
+  if (authBusy) return;
+
+  enterGuestMode();
+
+});
+
 
 /* LIBRARY ELEMENTS */
 
@@ -3428,3 +3593,21 @@ if ("serviceWorker" in navigator) {
     }
   });
 }
+
+/* ========================================
+   INITIALIZE AUTHENTICATION
+   ======================================== */
+
+function initializeAuthentication() {
+
+  if (!CLOUD_AUTH_ENABLED) {
+
+    enterGuestMode();
+
+    return;
+
+  }
+
+}
+
+initializeAuthentication();
