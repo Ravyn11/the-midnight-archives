@@ -39,6 +39,124 @@ import Placeholder from "https://esm.sh/@tiptap/extension-placeholder@2.11.5";
 
 const journals = [];
 
+/* ========================================
+   AUTHENTICATION ELEMENTS
+   ======================================== */
+
+const authScreen = document.getElementById("authScreen");
+const app = document.getElementById("app");
+
+/* LOGIN FORM */
+
+const loginForm = document.getElementById("loginForm");
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
+
+const loginButton = document.getElementById("loginButton");
+const guestButton = document.getElementById("guestButton");
+
+const toggleLoginPassword =
+  document.getElementById("toggleLoginPassword");
+
+const forgotPasswordButton =
+  document.getElementById("forgotPasswordButton");
+
+const authError = document.getElementById("authError");
+
+/* ACCOUNT CONTROLS */
+
+const accountControls =
+  document.getElementById("accountControls");
+
+const accountButton =
+  document.getElementById("accountButton");
+
+const accountMenu =
+  document.getElementById("accountMenu");
+
+const accountName =
+  document.getElementById("accountName");
+
+const accountEmail =
+  document.getElementById("accountEmail");
+
+const accountStatus =
+  document.getElementById("accountStatus");
+
+const accountSignIn =
+  document.getElementById("accountSignIn");
+
+const accountSignOut =
+  document.getElementById("accountSignOut");
+
+const accountChangePassword =
+  document.getElementById("accountChangePassword");
+
+/* PASSWORD MANAGEMENT */
+
+const passwordDialog =
+  document.getElementById("passwordDialog");
+
+const passwordDialogTitle =
+  document.getElementById("passwordDialogTitle");
+
+const passwordDialogSubtitle =
+  document.getElementById("passwordDialogSubtitle");
+
+const passwordForm =
+  document.getElementById("passwordForm");
+
+/* PASSWORD FIELDS */
+
+const recoveryEmailField =
+  document.getElementById("recoveryEmailField");
+
+const recoveryEmail =
+  document.getElementById("recoveryEmail");
+
+const currentPasswordField =
+  document.getElementById("currentPasswordField");
+
+const currentPassword =
+  document.getElementById("currentPassword");
+
+const newPasswordField =
+  document.getElementById("newPasswordField");
+
+const newPassword =
+  document.getElementById("newPassword");
+
+const confirmPasswordField =
+  document.getElementById("confirmPasswordField");
+
+const confirmPassword =
+  document.getElementById("confirmPassword");
+
+/* PASSWORD MESSAGES AND ACTIONS */
+
+const passwordMessage =
+  document.getElementById("passwordMessage");
+
+const passwordError =
+  document.getElementById("passwordError");
+
+const cancelPasswordButton =
+  document.getElementById("cancelPasswordButton");
+
+const submitPasswordButton =
+  document.getElementById("submitPasswordButton");
+
+/* PREVENT DEFAULT FORM SUBMISSION */
+
+loginForm.addEventListener("submit", event => {
+  event.preventDefault();
+});
+
+passwordForm.addEventListener("submit", event => {
+  event.preventDefault();
+});
+
+
 /* LIBRARY ELEMENTS */
 
 const journalList = document.getElementById("journalList");
@@ -102,6 +220,30 @@ const pageImageInput = document.getElementById("pageImageInput");
 /* MANAGEMENT MENU */
 
 const journalMenu = document.getElementById("journalMenu");
+
+/* ========================================
+   AUTHENTICATION STATE
+   ======================================== */
+
+const AUTH_STATES = Object.freeze({
+  INITIALIZING: "initializing",
+  GUEST: "guest",
+  SIGNED_OUT: "signed_out",
+  AUTHENTICATED: "authenticated"
+});
+
+let authState = AUTH_STATES.INITIALIZING;
+
+let currentUser = null;
+let currentSession = null;
+
+let authBusy = false;
+let passwordMode = null;
+
+/* CLOUD AUTHENTICATION SAFETY GATE */
+
+const CLOUD_AUTH_ENABLED = false;
+
 
 /* APPLICATION STATE */
 
