@@ -4255,3 +4255,33 @@ dialog[open]::backdrop {
   }
 }
 
+/* ========================================
+   APPLICATION TOP CONTROLS
+   ======================================== */
+
+.app-top-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+
+  margin-bottom: 10px;
+}
+
+.app-top-controls .ui-theme-switch,
+.app-top-controls .account-controls {
+  margin: 0;
+}
+
+.app-top-controls #accountButton {
+  width: 42px;
+  height: 42px;
+}
+
+@media (pointer: coarse) {
+  .app-top-controls #accountButton {
+    width: 54px;
+    height: 54px;
+  }
+}
+
