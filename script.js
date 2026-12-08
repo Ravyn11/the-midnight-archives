@@ -321,6 +321,221 @@ guestButton.addEventListener("click", () => {
 
 });
 
+/* ========================================
+   LOGIN SCREEN
+   ======================================== */
+
+function showLoginScreen() {
+
+  if (!CLOUD_AUTH_ENABLED || authBusy) return;
+
+  if (currentUser || currentSession) return;
+
+  if (activeJournal) return;
+
+  closeAccountMenu();
+
+  loginForm.reset();
+
+  setLoginPasswordVisibility(false);
+
+  authError.textContent = "";
+  authError.hidden = true;
+
+  authState = AUTH_STATES.SIGNED_OUT;
+
+  accountControls.hidden = true;
+  app.hidden = true;
+  authScreen.hidden = false;
+
+  loginEmail.focus();
+
+}
+
+/* OPEN LOGIN FROM ACCOUNT MENU */
+
+accountSignIn.addEventListener("click", () => {
+
+  showLoginScreen();
+
+});
+
+/* ========================================
+   SIGN IN FORM
+   ======================================== */
+
+function showAuthError(message) {
+
+  authError.textContent = message;
+  authError.hidden = false;
+
+}
+
+function clearAuthError() {
+
+  authError.textContent = "";
+  authError.hidden = true;
+
+}
+
+/* LOGIN LOADING STATE */
+
+function setAuthBusy(busy) {
+
+  authBusy = busy;
+
+  loginEmail.disabled = busy;
+  loginPassword.disabled = busy;
+  toggleLoginPassword.disabled = busy;
+  forgotPasswordButton.disabled = busy;
+  guestButton.disabled = busy;
+
+  loginButton.disabled =
+    busy || !CLOUD_AUTH_ENABLED;
+
+  loginButton.textContent = busy
+    ? "Entering the Archives…"
+    : "Enter the Archives";
+
+  loginForm.setAttribute(
+    "aria-busy",
+    String(busy)
+  );
+
+}
+
+/* SIGN IN REQUEST */
+
+loginForm.addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  if (!CLOUD_AUTH_ENABLED || authBusy) return;
+
+  if (authState !== AUTH_STATES.SIGNED_OUT) return;
+
+  clearAuthError();
+
+  if (!supabase) {
+
+    showAuthError(
+      "Cloud access is currently unavailable."
+    );
+
+    return;
+
+  }
+
+  if (!navigator.onLine) {
+
+    showAuthError(
+      "An internet connection is required to sign in."
+    );
+
+    return;
+
+  }
+
+  const email = loginEmail.value.trim();
+  const password = loginPassword.value;
+
+  if (!email || !password) {
+
+    showAuthError(
+      "Please enter your email and password."
+    );
+
+    return;
+
+  }
+
+  // Authentication request will be connected
+  // after account storage isolation is ready.
+
+});
+
+/* ========================================
+   SIGN OUT PREPARATION
+   ======================================== */
+
+function clearAuthenticationFields() {
+
+  loginForm.reset();
+  passwordForm.reset();
+
+  setLoginPasswordVisibility(false);
+
+  clearAuthError();
+
+  passwordError.textContent = "";
+  passwordError.hidden = true;
+
+  passwordMessage.textContent = "";
+  passwordMessage.hidden = true;
+
+  passwordMode = null;
+
+  if (passwordDialog.open) {
+    passwordDialog.close();
+  }
+
+  closeAccountMenu();
+
+}
+
+/* ========================================
+   AUTHENTICATION FORM EVENTS
+   ======================================== */
+
+/* CLEAR ERRORS WHEN EDITING */
+
+loginEmail.addEventListener("input", clearAuthError);
+
+loginPassword.addEventListener("input", clearAuthError);
+
+passwordForm.addEventListener("input", () => {
+
+  passwordError.textContent = "";
+  passwordError.hidden = true;
+
+});
+
+/* CANCEL PASSWORD MANAGEMENT */
+
+cancelPasswordButton.addEventListener("click", () => {
+
+  if (authBusy) return;
+
+  passwordDialog.close();
+
+});
+
+/* RESET PASSWORD DIALOG */
+
+passwordDialog.addEventListener("close", () => {
+
+  passwordForm.reset();
+
+  passwordMode = null;
+
+  passwordError.textContent = "";
+  passwordError.hidden = true;
+
+  passwordMessage.textContent = "";
+  passwordMessage.hidden = true;
+
+});
+
+/* PREVENT CLOSING WHILE PROCESSING */
+
+passwordDialog.addEventListener("cancel", event => {
+
+  if (authBusy) {
+    event.preventDefault();
+  }
+
+});
+
 
 /* LIBRARY ELEMENTS */
 
