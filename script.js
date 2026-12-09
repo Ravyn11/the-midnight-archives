@@ -753,7 +753,7 @@ let passwordMode = null;
 
 /* CLOUD AUTHENTICATION SAFETY GATE */
 
-const CLOUD_AUTH_ENABLED = false;
+const CLOUD_AUTH_ENABLED = true;
 
 /* ACCOUNT STORAGE NAMESPACE — fixed for this document lifetime.
    Future authenticated startup must verify the user before selecting a scope.
