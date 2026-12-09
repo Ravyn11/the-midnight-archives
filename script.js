@@ -274,6 +274,85 @@ window.addEventListener(
    GUEST MODE
    ======================================== */
 
+/* AUTHENTICATED ACCOUNT INTERFACE */
+
+/* SIGN OUT REQUEST */
+
+accountSignOut.addEventListener("click", async () => {
+
+  if (authBusy || !supabase) return;
+
+  if (authState !== AUTH_STATES.AUTHENTICATED) return;
+
+  authBusy = true;
+
+  let signedOut = false;
+
+  try {
+
+    const ready = await prepareLibraryTransition();
+
+    if (!ready) {
+      throw new Error("Please save your library first.");
+    }
+
+    const { error } = await supabase.auth.signOut({
+      scope: "local"
+    });
+
+    if (error) throw error;
+
+    signedOut = true;
+
+app.hidden = true;
+
+if (!sessionChangePending) {
+  window.location.reload();
+}
+
+  } catch (error) {
+
+    showToast(
+      "Sign out failed",
+      "Unable to close your session safely.",
+      "error"
+    );
+
+  } finally {
+
+    if (!signedOut) {
+      cancelLibraryTransition();
+      authBusy = false;
+    }
+
+  }
+
+});
+
+function enterAuthenticatedMode() {
+
+  if (!currentUser || !currentSession) {
+    return;
+  }
+
+  authState = AUTH_STATES.AUTHENTICATED;
+
+  clearAuthenticationFields();
+
+  accountName.textContent = "Member";
+  accountEmail.textContent = currentUser.email || "";
+  accountStatus.textContent = "Signed in";
+
+  accountSignIn.hidden = true;
+  accountChangePassword.hidden = true;
+  accountSignOut.hidden = false;
+
+  authScreen.hidden = true;
+  app.hidden = false;
+  accountControls.hidden = false;
+
+}
+
 function enterGuestMode() {
 
   if (
@@ -301,7 +380,10 @@ function enterGuestMode() {
   accountChangePassword.hidden = true;
   accountSignOut.hidden = true;
 
-  accountSignIn.disabled = !CLOUD_AUTH_ENABLED;
+ accountSignIn.disabled =
+  !CLOUD_AUTH_ENABLED ||
+  cloudStartupUnavailable ||
+  !supabase;
 
   authScreen.hidden = true;
   app.hidden = false;
@@ -389,7 +471,15 @@ function setAuthBusy(busy) {
   guestButton.disabled = busy;
 
   loginButton.disabled =
-    busy || !CLOUD_AUTH_ENABLED;
+  busy ||
+  !CLOUD_AUTH_ENABLED ||
+  cloudStartupUnavailable ||
+  !supabase;
+
+forgotPasswordButton.disabled =
+  busy ||
+  cloudStartupUnavailable ||
+  !supabase;
 
   loginButton.textContent = busy
     ? "Entering the Archives…"
@@ -447,8 +537,50 @@ loginForm.addEventListener("submit", async event => {
 
   }
 
-  // Authentication request will be connected
-  // after account storage isolation is ready.
+ 
+setAuthBusy(true);
+
+let signingIn = false;
+
+try {
+
+  const ready = await prepareLibraryTransition();
+
+  if (!ready) {
+    throw new Error("Please wait until your library is saved.");
+  }
+
+  const { data, error } =
+    await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+  if (error || !data?.session || !data?.user) {
+    throw new Error("Unable to sign in. Check your credentials.");
+  }
+
+  signingIn = true;
+
+loginForm.reset();
+
+if (!sessionChangePending) {
+  window.location.reload();
+}
+
+} catch (error) {
+
+  showAuthError(error.message);
+
+} finally {
+
+  if (!signingIn) {
+    cancelLibraryTransition();
+    setAuthBusy(false);
+  }
+
+}
+
 
 });
 
@@ -614,6 +746,7 @@ let authState = AUTH_STATES.INITIALIZING;
 
 let currentUser = null;
 let currentSession = null;
+let cloudStartupUnavailable = false;
 
 let authBusy = false;
 let passwordMode = null;
@@ -643,27 +776,140 @@ function createStorageScope(userId = null) {
   });
 }
 
-// Guest only until verified authenticated startup is implemented.
-if (CLOUD_AUTH_ENABLED) {
-  app.hidden = true;
-  authScreen.hidden = false;
-  loginButton.disabled = true;
-  guestButton.disabled = true;
-  showAuthError("Account access is not ready yet.");
-  throw new Error("Authenticated storage startup is not implemented.");
-}
 // Resolve the scope before any account-specific storage is opened.
 // No browser-stored account identifier is accepted as proof of identity.
+
+/* RESTORE EXISTING SESSION */
+
+async function restoreExistingSession() {
+
+  if (!CLOUD_AUTH_ENABLED || !supabase) {
+    return null;
+  }
+
+  const { data, error } =
+    await supabase.auth.getSession();
+
+  if (error) {
+    throw new Error("Session could not be restored.");
+  }
+
+  return data.session || null;
+
+}
+
 async function resolveVerifiedStorageScope() {
-  if (!CLOUD_AUTH_ENABLED) return createStorageScope();
-  if (!supabase) throw new Error("Cloud access unavailable.");
+
+  if (!CLOUD_AUTH_ENABLED) {
+    return createStorageScope();
+  }
+
+  if (!supabase) {
+    throw new Error("Cloud access unavailable.");
+  }
+
   const { data, error } = await supabase.auth.getUser();
+
   if (error || !data?.user?.id) {
     throw new Error("Account identity could not be verified.");
   }
-  return createStorageScope(data.user.id);
+
+  const scope = createStorageScope(data.user.id);
+
+  currentUser = data.user;
+
+  return scope;
+
 }
-const storageScope = createStorageScope();
+
+/* AUTHENTICATED STARTUP */
+
+async function initializeAccountStorage() {
+
+  if (!CLOUD_AUTH_ENABLED) {
+    return createStorageScope();
+  }
+
+  const connected = await initializeSupabase();
+
+ if (!connected) {
+  cloudStartupUnavailable = true;
+  return createStorageScope();
+}
+
+ 
+let session;
+
+try {
+
+  session = await restoreExistingSession();
+
+} catch (error) {
+
+  cloudStartupUnavailable = true;
+
+  currentUser = null;
+  currentSession = null;
+
+  return createStorageScope();
+
+}
+
+
+  if (!session) {
+    return createStorageScope();
+  }
+
+ 
+let scope;
+
+try {
+
+  scope = await resolveVerifiedStorageScope();
+
+} catch (error) {
+
+  cloudStartupUnavailable = true;
+
+  currentUser = null;
+  currentSession = null;
+
+  return createStorageScope();
+
+}
+
+
+  if (currentUser.id !== session.user.id) {
+    currentUser = null;
+    throw new Error("Session identity mismatch.");
+  }
+
+  currentSession = session;
+
+  return scope;
+
+}
+
+
+app.hidden = true;
+
+const storageScope = await initializeAccountStorage()
+  .catch(error => {
+
+    app.hidden = true;
+    authScreen.hidden = false;
+
+    loginButton.disabled = true;
+    guestButton.disabled = true;
+
+    showAuthError(
+      "Unable to verify your session. Please reload and try again."
+    );
+
+    throw error;
+
+  });
+
 function scopedStorageKey(key) {
   return key + storageScope.suffix;
 }
@@ -2842,6 +3088,7 @@ if ("BroadcastChannel" in window) {
 let database = null;
 let pendingWrites = 0;
 let libraryTransitionPending = false;
+let sessionChangePending = false;
 let backupImportPending = false;
 let saveFailed = false;
 const storageStatus = document.createElement("p");
@@ -2942,12 +3189,16 @@ async function prepareLibraryTransition() {
 
 }
 
+
 function cancelLibraryTransition() {
+
+  if (sessionChangePending) return;
 
   libraryTransitionPending = false;
   app.inert = false;
 
 }
+
 
 window.addEventListener("beforeunload", event => {
   if (pendingWrites || saveFailed || backupImportPending) { event.preventDefault(); event.returnValue = ""; }
@@ -3928,16 +4179,91 @@ if ("serviceWorker" in navigator) {
    INITIALIZE AUTHENTICATION
    ======================================== */
 
-function initializeAuthentication() {
 
-  if (!CLOUD_AUTH_ENABLED) {
+/* AUTH SESSION MONITOR */
 
-    enterGuestMode();
+function monitorAuthenticationChanges() {
 
-    return;
+  if (!CLOUD_AUTH_ENABLED || !supabase) return;
 
-  }
+  const expectedUserId = currentUser?.id || null;
+  supabase.auth.onAuthStateChange((event, session) => {
+
+    const sessionUserId = session?.user?.id || null;
+
+    if (sessionUserId === expectedUserId) return;
+if (sessionChangePending) return;
+
+sessionChangePending = true;
+libraryTransitionPending = true;
+    app.inert = true;
+    app.hidden = true;
+authScreen.hidden = true;
+
+document.querySelectorAll("dialog[open]").forEach(dialog => {
+  dialog.hidden = true;
+});
+    setTimeout(async () => {
+
+      const saved = await waitForPendingWrites();
+
+      if (saved && !backupImportPending) {
+
+        window.location.reload();
+
+      } else {
+
+        authScreen.hidden = false;
+
+        loginButton.disabled = true;
+        guestButton.disabled = true;
+
+        showAuthError(
+          "Session changed. Your library has been locked."
+        );
+
+      }
+
+    }, 0);
+
+  });
 
 }
 
+function initializeAuthentication() {
+
+  if (!CLOUD_AUTH_ENABLED) {
+    enterGuestMode();
+    return;
+  }
+
+  if (currentUser && currentSession) {
+    enterAuthenticatedMode();
+    return;
+  }
+
+  authState = AUTH_STATES.SIGNED_OUT;
+
+  app.hidden = true;
+  authScreen.hidden = false;
+
+  loginForm.reset();
+  clearAuthError();
+  setAuthBusy(false);
+
+if (cloudStartupUnavailable) {
+
+  showAuthError(
+    "Cloud access is unavailable. You can continue as a guest or reload to try again."
+  );
+
+}
+
+}
+
+
 initializeAuthentication();
+
+if (!cloudStartupUnavailable) {
+  monitorAuthenticationChanges();
+}
